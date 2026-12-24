@@ -168,6 +168,39 @@ describe('messageSelection', () => {
     expect(getSelectedMessagesPlainText(['a'], messages, partsByMessageId)).toBe(`${quotedPromptText} Reply`)
   })
 
+  it('copies reply token messages with the expanded quote and reply text intact', () => {
+    const messages = [createMessage('a', 'user')]
+    const replyPromptText = '<blockquote>\n\nSelected message text\n</blockquote>\nReply text'
+    const partsByMessageId: Record<string, CherryMessagePart[]> = {
+      a: [
+        {
+          type: 'text',
+          text: replyPromptText,
+          providerMetadata: {
+            cherry: {
+              composer: {
+                version: 1,
+                tokens: [
+                  {
+                    id: 'reply-1',
+                    kind: 'reply',
+                    label: 'Reply',
+                    description: 'Selected message text',
+                    index: 0,
+                    textOffset: 0,
+                    promptText: replyPromptText
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+
+    expect(getSelectedMessagesPlainText(['a'], messages, partsByMessageId)).toBe(replyPromptText)
+  })
+
   it('creates rich clipboard content for selected composer token messages in visible order', () => {
     const messages = [createMessage('a', 'user'), createMessage('b', 'user')]
     const partsByMessageId: Record<string, CherryMessagePart[]> = {
